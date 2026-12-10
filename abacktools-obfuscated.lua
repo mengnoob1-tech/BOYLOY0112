@@ -3,7 +3,7 @@ local Players = game:GetService("Players")
 local LP = Players.LocalPlayer
 
 local AllowedUsers = {
-["Name"] = true,
+["Ting16296"] = true,
 }
 
 if not LP or not AllowedUsers[LP.Name] then
