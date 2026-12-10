@@ -4,6 +4,7 @@ local LP = Players.LocalPlayer
 
 local AllowedUsers = {
 ["Ting16296"] = true,
+["SATO12M"] = true,
 }
 
 if not LP or not AllowedUsers[LP.Name] then
