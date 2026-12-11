@@ -2,7 +2,7 @@
 local Players = game:GetService("Players")
 local LP = Players.LocalPlayer
 
-local SERVER = "https://YOUR-TUNNEL.trycloudflare.com"  -- ← ប្តូរជា URL License Server របស់អ្នក
+local SERVER = "https://switched-bryant-remarkable-aruba.trycloudflare.com/health"  -- ← ប្តូរជា URL License Server របស់អ្នក
 
 local function kick(reason)
     warn("[MENG HUB] " .. reason)
