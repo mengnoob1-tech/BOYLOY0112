@@ -1,6 +1,165 @@
 
 --==================================================
 -- MENG HUB USERID LOCK V2
+-- LICENSE + DISCORD USERNAME DISPLAY
+--==================================================
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+
+local LP = Players.LocalPlayer
+
+-- LICENSE SERVER
+local SERVER = "https://switched-bryant-remarkable-aruba.trycloudflare.com"
+
+-- CONFIG
+local CONFIG = {
+    KICK_ON_ERROR = true,
+    CHECK_TIMEOUT = 15,
+}
+
+--==================================================
+-- KICK FUNCTION
+--==================================================
+
+local function kick(reason)
+    warn("[MENG HUB] " .. tostring(reason))
+
+    if LP and CONFIG.KICK_ON_ERROR then
+        LP:Kick(
+            "MENG HUB LICENSE\n\n" ..
+            tostring(reason)
+        )
+    end
+end
+
+if not LP then
+    return
+end
+
+--==================================================
+-- USERID LICENSE CHECK
+--==================================================
+
+local function checkLicense()
+
+    local url = string.format(
+        "%s/api/check?user_id=%d",
+        SERVER,
+        LP.UserId
+    )
+
+    local success, body = pcall(function()
+        return game:HttpGet(url)
+    end)
+
+    if not success or type(body) ~= "string" then
+        return false, "server_error"
+    end
+
+    local jsonSuccess, data = pcall(function()
+        return HttpService:JSONDecode(body)
+    end)
+
+    if not jsonSuccess or type(data) ~= "table" then
+        return false, "invalid_response"
+    end
+
+    if data.authorized ~= true then
+        return false, data.reason or "not_licensed"
+    end
+
+    return true, data
+end
+
+--==================================================
+-- LICENSE VALIDATION
+--==================================================
+
+local authorized, response = checkLicense()
+
+if not authorized then
+
+    local messages = {
+        not_licensed =
+            "UserId របស់អ្នកមិនទាន់មាន License ទេ។",
+
+        locked =
+            "MENG HUB License ត្រូវបានបិទ។",
+
+        rate_limited =
+            "សំណើច្រើនពេក សូមសាកម្ដងទៀត។",
+
+        server_error =
+            "មិនអាចភ្ជាប់ License Server បានទេ។",
+
+        invalid_response =
+            "License Server ឆ្លើយតបមិនត្រឹមត្រូវ។",
+    }
+
+    kick(messages[response] or
+        ("License Error: " .. tostring(response)))
+
+    return
+end
+
+--==================================================
+-- DISCORD USERNAME SYNC
+--==================================================
+
+local displayName = tostring(
+    response.display_name or "Player"
+)
+
+_G.MENG_HUB_DISPLAY_NAME = displayName
+
+print("[MENG HUB] License Verified")
+print("[MENG HUB] UserId:", LP.UserId)
+print("[MENG HUB] Welcome:", displayName)
+
+--==================================================
+-- USER DISPLAY GUI
+--==================================================
+
+local playerGui = LP:WaitForChild("PlayerGui")
+
+local oldGui = playerGui:FindFirstChild(
+    "MENG_HUB_USER_DISPLAY"
+)
+
+if oldGui then
+    oldGui:Destroy()
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MENG_HUB_USER_DISPLAY"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local nameLabel = Instance.new("TextLabel")
+nameLabel.Name = "UserName"
+nameLabel.Size = UDim2.new(0, 260, 0, 38)
+nameLabel.Position = UDim2.new(0, 15, 0, 15)
+nameLabel.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+nameLabel.BackgroundTransparency = 0.1
+nameLabel.TextColor3 = Color3.fromRGB(0, 255, 150)
+nameLabel.TextSize = 16
+nameLabel.Font = Enum.Font.GothamBold
+nameLabel.Text = "MENG HUB | Welcome, " .. displayName
+nameLabel.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 8)
+corner.Parent = nameLabel
+
+--==================================================
+-- YOUR ORIGINAL MENG HUB SCRIPT STARTS BELOW
+--==================================================
+
+-- ដាក់ Original MENG HUB Script របស់អ្នកនៅទីនេះ
+
+--==================================================
+-- MENG HUB USERID LOCK V2
 -- License Protection System
 --==================================================
 
